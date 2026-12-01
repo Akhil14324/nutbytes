@@ -38,7 +38,10 @@ A new type also needs a line in `TYPES` in `components/NutScene.tsx`.
 The `assets/` folder is not in this repo; commit only the regenerated files in `public/nuts/`.
 
 ## Prices
-Prices are intentionally not shown. The cart says "Price confirmed on WhatsApp".
+No prices anywhere on the site, in the cart or in the order messages. Each product only lists the pack sizes it is sold in (`sizes` in `public/data/catalog.js`, editable in /admin).
+
+## Hero box image
+`public/img/hero-box*.webp` are built from the client's mock-up: `node scripts/build-hero-box.mjs "<box photo .jpeg>"`.
 
 ## Admin panel (/admin)
 The client logs in at `/admin` to add, edit, reorder and remove menu items, add and remove offers

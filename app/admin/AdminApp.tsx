@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { COLLECTIONS, type Offer, type Product } from "@/lib/catalog";
+import { COLLECTIONS, PACK_SIZES, type Offer, type Product } from "@/lib/catalog";
 
 type Tab = "menu" | "offers" | "photos";
 type Load = { products: Product[]; offers: Offer[]; photos: string[]; mode: "local" | "github" };
@@ -313,7 +313,7 @@ function MenuTab({
     const id = `item-${uid()}`;
     setProducts((l) => [
       ...l,
-      { id, name: "", collection: COLLECTIONS[0].id, price: 199, short: "", badge: "", img: photos[0] ?? "img/products/coconutty-ball.webp" },
+      { id, name: "", collection: COLLECTIONS[0].id, sizes: ["500g", "1kg"], short: "", badge: "", img: photos[0] ?? "img/products/coconutty-ball.webp" },
     ]);
     setOpen(id);
   };
@@ -321,7 +321,7 @@ function MenuTab({
   return (
     <section>
       <div className="adm-row">
-        <p className="adm-muted">Products appear in the shop in this order. Prices are for 250 g; 500 g and 1 kg are worked out from it.</p>
+        <p className="adm-muted">Products appear in the shop in this order. No prices are shown on the site; they are agreed with the customer on WhatsApp.</p>
         <button className="adm-btn adm-primary" onClick={add}>+ Add product</button>
       </div>
       <ul className="adm-list">
@@ -332,7 +332,6 @@ function MenuTab({
               <img src={src(p.img)} alt="" className="adm-thumb" />
               <button className="adm-name" onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>
                 {p.name || <em>New product (add a name)</em>}
-                <span className="adm-muted"> · ₹{p.price}</span>
               </button>
               <div className="adm-actions">
                 <button className="adm-icon" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button>
@@ -364,21 +363,31 @@ function MenuTab({
                     ))}
                   </select>
                 </label>
+                <fieldset>
+                  <legend>Pack sizes sold</legend>
+                  <div className="adm-sizes">
+                    {PACK_SIZES.map((s) => {
+                      const on = (p.sizes?.length ? p.sizes : PACK_SIZES.map((x) => x.id)).includes(s.id);
+                      return (
+                        <label key={s.id} className="adm-check">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() => {
+                              const cur: string[] = p.sizes?.length ? [...p.sizes] : PACK_SIZES.map((x) => x.id);
+                              const next = on ? cur.filter((x) => x !== s.id) : [...cur, s.id];
+                              if (next.length) patch(p.id, { sizes: PACK_SIZES.map((x) => x.id).filter((x) => next.includes(x)) });
+                            }}
+                          />
+                          {s.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
                 <label>
-                  Price for 250 g (₹)
-                  <input
-                    type="number"
-                    min={1}
-                    max={100000}
-                    step={1}
-                    inputMode="numeric"
-                    value={Number.isFinite(p.price) ? p.price : ""}
-                    onChange={(e) => patch(p.id, { price: Math.round(Number(e.target.value)) })}
-                  />
-                </label>
-                <label>
-                  Description
-                  <textarea rows={2} value={p.short} maxLength={240} onChange={(e) => patch(p.id, { short: e.target.value })} />
+                  Description (shown on the product card and page)
+                  <textarea rows={4} value={p.short} maxLength={400} onChange={(e) => patch(p.id, { short: e.target.value })} />
                 </label>
                 <label>
                   Label on the card (optional, e.g. New, Bestseller)

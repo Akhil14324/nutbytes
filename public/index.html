@@ -6,7 +6,7 @@
     <title>NutBytes – Healthy Snacking</title>
     <meta
       name="description"
-      content="Handcrafted healthy snacks from Ongole made with the finest nuts, seeds and dry fruits. No processed sugar, no maida."
+      content="Handcrafted healthy snacks made with the finest nuts, seeds and dry fruits. No processed sugar, no maida."
     />
     <meta name="theme-color" content="#fef5f0" />
     <link rel="icon" type="image/png" href="img/favicon.png" />
@@ -20,14 +20,13 @@
     <link
       rel="preload"
       as="image"
-      href="img/hero-rose-brown.webp"
-      imagesrcset="img/hero-rose-brown-960.webp 960w, img/hero-rose-brown.webp 1671w"
+      href="img/hero-box.webp"
+      imagesrcset="img/hero-box-960.webp 960w, img/hero-box.webp 1485w"
       imagesizes="100vw"
       media="(min-width: 861px)"
     />
-    <link rel="preload" as="image" href="img/hero-rose-brown-mobile.webp" media="(max-width: 860px)" />
-    <link rel="preload" as="image" href="img/logo-ring.webp" />
-    <link rel="preload" as="image" href="img/logo-core.webp" />
+    <link rel="preload" as="image" href="img/hero-box-mobile.webp" media="(max-width: 860px)" />
+    <link rel="preload" as="image" href="img/logo.webp" />
     <link rel="stylesheet" href="css/styles.css" />
     <!-- logo intro: loaded here so the page never flashes before it starts -->
     <script src="js/intro.js"></script>
@@ -42,14 +41,14 @@
             <div class="story-carousel-track">
               <article class="story-slide hero-image-slide is-active" aria-hidden="false">
                 <picture class="hero-bg">
-                  <source media="(max-width: 860px)" srcset="img/hero-rose-brown-mobile.webp" />
+                  <source media="(max-width: 860px)" srcset="img/hero-box-mobile.webp" />
                   <img
-                    src="img/hero-rose-brown.webp"
-                    srcset="img/hero-rose-brown-960.webp 960w, img/hero-rose-brown.webp 1671w"
+                    src="img/hero-box.webp"
+                    srcset="img/hero-box-960.webp 960w, img/hero-box.webp 1485w"
                     sizes="100vw"
-                    alt="Nut, seed and coconut bites on a pink cake stand, with almonds, cashews and flowers"
-                    width="1671"
-                    height="941"
+                    alt="A NutBytes gift box of four laddus: dry fruit, sesame, coconut and nut"
+                    width="1485"
+                    height="836"
                     fetchpriority="high"
                   />
                 </picture>
@@ -84,18 +83,7 @@
                   preload="none"
                   poster="video/nutbytes-story-2-poster.jpg"
                   data-src="video/nutbytes-story-2.mp4"
-                  aria-label="Nut and dry-fruit bites in a serving bowl"
-                ></video>
-              </article>
-              <article class="story-slide story-video-slide story-video-slide-3" aria-hidden="true">
-                <video
-                  class="story-video"
-                  muted
-                  playsinline
-                  preload="none"
-                  poster="video/nutbytes-story-3-poster.jpg"
-                  data-src="video/nutbytes-story-3.mp4"
-                  aria-label="A freshly prepared sesame sweet shown by hand"
+                  aria-label="Almonds, cashews, pistachios, walnuts, anjeer, seeds and dates coming together into dry fruit laddus"
                 ></video>
               </article>
             </div>
@@ -113,13 +101,12 @@
               <button class="is-active" type="button" data-slide-to="0" aria-label="Show hero image" aria-current="true"></button>
               <button type="button" data-slide-to="1" aria-label="Show video 1"></button>
               <button type="button" data-slide-to="2" aria-label="Show video 2"></button>
-              <button type="button" data-slide-to="3" aria-label="Show video 3"></button>
             </div>
             <button class="story-carousel-toggle" type="button" data-carousel-toggle aria-label="Pause video carousel">
               <span class="story-toggle-icon" aria-hidden="true"></span>
               <span data-toggle-label>Pause</span>
             </button>
-            <p class="visually-hidden" aria-live="polite" data-carousel-status>Slide 1 of 4</p>
+            <p class="visually-hidden" aria-live="polite" data-carousel-status>Slide 1 of 3</p>
           </div>
         </div>
       </section>
@@ -164,9 +151,41 @@
         </div>
       </section>
 
-      <section class="ingredient-section"><div class="container ingredient-layout"><div><p class="eyebrow">Ingredients matter</p><h2>Goodness that goes all the way around.</h2><p>Almonds, cashews, pistachios, walnuts, dates, figs, raisins, sesame and pure ghee.</p></div><div class="ingredient-wheel"><div class="ingredient-wheel-inner"><div class="ingredient-orbit" aria-hidden="true" style="--n:8"><span class="ingredient-slot" style="--i:0"><img src="img/bowls/almonds.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:1"><img src="img/bowls/cashews.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:2"><img src="img/bowls/pistachios.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:3"><img src="img/bowls/walnuts.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:4"><img src="img/bowls/raisins.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:5"><img src="img/bowls/dates.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:6"><img src="img/bowls/figs.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:7"><img src="img/bowls/pumpkin-seeds.webp" alt="" width="480" height="480" loading="lazy"/></span></div><img class="ingredient-logo" src="img/logo.webp" alt="NutBytes – Healthy Snacking" width="440" height="440" loading="lazy"/></div></div></div></section>
+      <section class="ingredient-section"><div class="container ingredient-layout"><div><h2 class="ingredient-title">Ingredients matter</h2><p class="eyebrow ingredient-kicker">Goodness that goes all the way around.</p><p>Almonds, cashews, pistachios, walnuts, dates, figs, raisins, sesame and pure ghee.</p></div><div class="ingredient-wheel"><div class="ingredient-wheel-inner"><div class="ingredient-orbit" aria-hidden="true" style="--n:8"><span class="ingredient-slot" style="--i:0"><img src="img/bowls/almonds.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:1"><img src="img/bowls/cashews.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:2"><img src="img/bowls/pistachios.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:3"><img src="img/bowls/walnuts.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:4"><img src="img/bowls/raisins.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:5"><img src="img/bowls/dates.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:6"><img src="img/bowls/figs.webp" alt="" width="480" height="480" loading="lazy"/></span><span class="ingredient-slot" style="--i:7"><img src="img/bowls/pumpkin-seeds.webp" alt="" width="480" height="480" loading="lazy"/></span></div><img class="ingredient-logo" src="img/logo.webp" alt="NutBytes – Healthy Snacking" width="440" height="440" loading="lazy"/></div></div></div></section>
 
-      <section class="gift-builder" id="corporate-gifting"><div class="container"><p class="eyebrow">Corporate gifting</p><h2>Make a box that feels like yours.</h2><p>Choose a box size, then add treats to see your gift take shape.</p><div class="gift-builder-grid"><div><label class="gift-size-label">Box size <select id="gift-size"><option value="4">Small</option><option value="6" selected>Medium</option><option value="9">Large</option></select></label><div class="gift-treats" id="gift-treats"></div></div><div class="gift-preview"><h3 id="gift-preview-title">Your medium box</h3><div class="gift-box-view" id="gift-box-view"></div><p id="gift-count">0 treats added</p><a class="btn btn-brown" id="gift-customize" href="#">Customize on WhatsApp</a></div></div></div></section>
+      <section class="corporate" id="corporate-gifting" aria-labelledby="corporate-title">
+        <div class="container corporate-grid">
+          <div class="corporate-media" data-reveal>
+            <img
+              src="img/corporate-gifting.webp"
+              srcset="img/corporate-gifting-720.webp 720w, img/corporate-gifting.webp 1200w"
+              sizes="(max-width: 860px) 100vw, 50vw"
+              alt="A NutBytes festive gift bag and a box of laddus and spiced nuts"
+              width="1200"
+              height="733"
+              loading="lazy"
+            />
+          </div>
+          <div class="corporate-copy" data-reveal>
+            <p class="eyebrow">Corporate gifting</p>
+            <h2 id="corporate-title">Gifts that say thank you, beautifully.</h2>
+            <p>
+              For festivals, client thank-yous, team celebrations and weddings, we put together gift boxes of our
+              laddus, chikkies and ariselu, made fresh with pure ghee and the finest nuts.
+            </p>
+            <ul class="corporate-points">
+              <li><b>Your choice of treats</b><span>Pick the sweets and the box that suit your occasion.</span></li>
+              <li><b>Any number of boxes</b><span>From a few gifts to orders for your whole team.</span></li>
+              <li><b>Made fresh for your date</b><span>Prepared to order, so every box arrives fresh.</span></li>
+            </ul>
+            <p class="corporate-call">Call us and we'll customise your gift boxes with you.</p>
+            <div class="corporate-actions">
+              <a class="btn btn-brown" href="tel:+919000242480"><span data-icon="phone"></span> Call +91 90002 42480</a>
+              <a class="btn btn-wa" href="#" data-wa data-wa-text="Hello NutBytes! I would like to customise corporate gift boxes.&#10;Occasion:&#10;Number of boxes:&#10;Delivery date:"><span data-icon="whatsapp"></span> Customise on WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="about-split" id="about" aria-labelledby="about-title">
         <div class="about-inner">

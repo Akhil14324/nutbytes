@@ -1,4 +1,4 @@
-import { COLLECTIONS, type Offer, type Product } from "../catalog";
+import { COLLECTIONS, PACK_SIZES, type Offer, type Product } from "../catalog";
 
 export class Invalid extends Error {}
 
@@ -30,31 +30,22 @@ export function cleanProducts(input: unknown): Product[] {
     if (!IMG_OK.test(img)) throw new Invalid(`${label} has an invalid photo.`);
     const collection = str(r.collection, `${label} collection`, 40);
     if (!collections.has(collection)) throw new Invalid(`${label} has an unknown collection.`);
-    const price = Number(r.price);
-    if (!Number.isInteger(price) || price < 1 || price > 100000)
-      throw new Invalid(`${label} needs a whole-rupee price between 1 and 100000.`);
     const product: Product = {
       id,
       name: str(r.name, `${label} name`, 80),
       collection,
-      price,
-      short: str(r.short, `${label} description`, 240, false),
+      short: str(r.short, `${label} description`, 400, false),
       badge: str(r.badge ?? "", `${label} label`, 20, false),
       img,
     };
-    // fixed pack prices (set in catalog.js) are kept on every publish
-    if (r.prices != null) {
-      if (typeof r.prices !== "object" || Array.isArray(r.prices)) throw new Invalid(`${product.name}: invalid pack prices.`);
-      const entries = Object.entries(r.prices as Record<string, unknown>);
-      if (entries.length > 8) throw new Invalid(`${product.name}: too many pack prices.`);
-      const prices: Record<string, number> = {};
-      for (const [size, v] of entries) {
-        const n = Number(v);
-        if (!/^[a-z0-9-]+$/.test(size) || !Number.isInteger(n) || n < 1 || n > 1000000)
-          throw new Invalid(`${product.name}: invalid price for the ${size} pack.`);
-        prices[size] = n;
-      }
-      if (entries.length) product.prices = prices;
+    // pack sizes it is sold in (no prices: those are agreed on WhatsApp)
+    if (r.sizes != null) {
+      if (!Array.isArray(r.sizes)) throw new Invalid(`${product.name}: invalid pack sizes.`);
+      const known = new Set<string>(PACK_SIZES.map((s) => s.id));
+      const sizes = PACK_SIZES.map((s) => s.id).filter((s) => (r.sizes as unknown[]).includes(s));
+      if ((r.sizes as unknown[]).some((s) => typeof s !== "string" || !known.has(s)))
+        throw new Invalid(`${product.name}: unknown pack size.`);
+      if (sizes.length) product.sizes = sizes;
     }
     return product;
   });

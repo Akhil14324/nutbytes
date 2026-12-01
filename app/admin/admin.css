@@ -278,3 +278,8 @@
   border-top: 1px solid var(--a-line);
   box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
 }
+
+/* pack size checkboxes */
+.adm-sizes { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.adm-check { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 6px; font-weight: 400; }
+.adm-check input { width: auto; margin: 0; }

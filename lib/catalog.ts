@@ -9,20 +9,25 @@ export const COLLECTIONS = [
   { id: "spicy-munchies", name: "Spicy Munchies" },
 ] as const;
 
+export const PACK_SIZES = [
+  { id: "250g", label: "250 g" },
+  { id: "500g", label: "500 g" },
+  { id: "750g", label: "750 g" },
+  { id: "1kg", label: "1 kg" },
+] as const;
+
 export type Product = {
   id: string;
   name: string;
   collection: string;
-  /** Price in rupees for 250 g. */
-  price: number;
   short: string;
   /** Small label on the card, e.g. "New". Empty = none. */
   badge: string;
   /** Site-relative photo path, e.g. img/products/x.webp (no leading slash). */
   img: string;
-  /** Fixed price per pack size id (e.g. { "500g": 1250, "1kg": 2500 }). When set, the product is
-   * sold only in these sizes at these prices, and `price` is used only for sorting. */
-  prices?: Record<string, number>;
+  /** Pack sizes this product is sold in (ids from PACK_SIZES). Missing or empty = every size.
+   * Prices are never shown on the site: they are agreed with the customer on WhatsApp. */
+  sizes?: string[];
 };
 
 export type Offer = {

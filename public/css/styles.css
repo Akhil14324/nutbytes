@@ -161,6 +161,20 @@ ul {
 .btn-wa:hover {
   background: #187a41;
 }
+/* Instagram: the brand's warm gradient */
+.btn-ig {
+  background: linear-gradient(45deg, #f09433, #dc2743 45%, #bc1888);
+  color: #fff;
+}
+.btn-ig:hover {
+  filter: brightness(0.94);
+}
+.order-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
 .btn-sm {
   padding: 0.55em 1.05em;
   font-size: 0.9rem;
@@ -744,6 +758,9 @@ ul {
 .tone-lilac {
   background: linear-gradient(180deg, #f0d6e2, #f7e3ec);
 }
+.tone-mint {
+  background: linear-gradient(180deg, #dcefe3, #e9f5ee);
+}
 .collection-card h3 {
   font-size: clamp(1.5rem, 2.3vw, 1.85rem);
 }
@@ -973,6 +990,25 @@ ul {
 .wa-float:hover {
   transform: scale(1.08);
 }
+/* small Instagram button just left of the WhatsApp one; opens the @nutbytes page */
+.ig-float {
+  position: fixed;
+  right: calc(clamp(14px, 3vw, 28px) + 58px + 12px);
+  bottom: calc(clamp(14px, 3vw, 28px) + 7px);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  color: #fff;
+  box-shadow: 0 12px 26px -12px rgba(160, 30, 110, 0.75);
+  transition: transform 0.3s var(--ease);
+}
+.ig-float:hover {
+  transform: scale(1.08);
+}
 .toast {
   position: fixed;
   left: 50%;
@@ -1035,47 +1071,93 @@ html.intro-pending body {
   background: var(--cream);
   cursor: pointer;
 }
-/* the push-in heads for the snacks on the cake stand */
-.intro-scene {
-  --focus-x: 68%;
-  --focus-y: 46%;
+/* soft rose light behind everything */
+.intro-light {
   position: absolute;
-  inset: 0;
-  transform-origin: var(--focus-x) var(--focus-y);
-  will-change: transform, filter;
-}
-.intro-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 72% 50%;
-}
-.intro-sun {
-  position: absolute;
-  left: var(--focus-x);
-  top: var(--focus-y);
-  width: 34vmin;
-  height: 34vmin;
+  left: 50%;
+  top: 50%;
+  width: 120vmin;
+  height: 120vmin;
+  margin: -60vmin 0 0 -60vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, #fffaf5 0%, #fff3ea 38%, rgba(255, 240, 230, 0) 70%);
+  background: radial-gradient(circle, #fde3e6 0%, rgba(253, 227, 230, 0.5) 35%, rgba(254, 245, 240, 0) 68%);
+}
+/* 1 — nuts and dry fruits circling: the ring turns, each nut sits on it */
+.intro-orbit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.intro-nut {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(15vmin, 104px);
+  aspect-ratio: 1;
+  margin: calc(min(15vmin, 104px) / -2) 0 0 calc(min(15vmin, 104px) / -2);
   will-change: transform, opacity;
 }
-@media (max-width: 860px) {
-  .intro-scene {
-    --focus-x: 46%;
-    --focus-y: 48%;
-  }
-  .intro-photo {
-    object-position: 40% 50%;
-  }
+.intro-nut img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(80, 30, 30, 0.18));
 }
-.intro-wash {
+/* 2 — the gift box the nuts drop into, which then becomes the logo */
+.intro-box {
+  --w: min(34vmin, 220px);
   position: absolute;
-  inset: 0;
-  background: var(--cream);
+  left: 50%;
+  top: 70%;
+  width: var(--w);
+  height: calc(var(--w) * 0.78);
+  margin-left: calc(var(--w) / -2);
   opacity: 0;
+  will-change: transform, opacity;
+}
+.intro-box-body {
+  position: absolute;
+  inset: 18% 4% 0;
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(180deg, #8c3446, #6e2234);
+  box-shadow: 0 18px 30px -12px rgba(80, 20, 30, 0.45), inset 0 -10px 18px rgba(0, 0, 0, 0.14);
+}
+.intro-box-lid {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #a2465a, #84303f);
+  box-shadow: 0 6px 12px -6px rgba(60, 10, 20, 0.5);
+  transform-origin: 15% 100%;
+  will-change: transform, opacity;
+}
+/* gold ribbon across lid and body */
+.intro-box-body::before,
+.intro-box-lid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 12%;
+  margin-left: -6%;
+  background: linear-gradient(90deg, #d9a54a, #f4d58a 50%, #c48e35);
+}
+.intro-box-body::after {
+  content: "NutBytes";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  text-align: center;
+  font: 600 calc(var(--w) * 0.11) / 1 var(--font-display);
+  color: #fbe6d6;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
 }
 .intro-badge {
   position: absolute;
@@ -1250,7 +1332,7 @@ html.intro-pending body {
 }
 .product-card-img {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
 }
 .product-card-img img {
@@ -1299,6 +1381,12 @@ html.intro-pending body {
   font-size: 0.9rem;
   color: var(--ink-soft);
   line-height: 1.5;
+  /* long descriptions show in full on the product page */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 .product-card-foot {
   margin-top: auto;
@@ -1308,16 +1396,10 @@ html.intro-pending body {
   justify-content: space-between;
   gap: 10px;
 }
-.price {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--wine);
-}
-.price small {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 0.78rem;
+/* pack sizes on a product card (prices are never shown) */
+.pack-sizes {
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--ink-soft);
 }
 .empty-state {
@@ -1352,25 +1434,12 @@ html.intro-pending body {
 }
 .pdp-media img {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
 }
 .pdp h1 {
   font-size: clamp(2rem, 3.6vw, 2.9rem);
   margin-top: 8px;
-}
-.pdp-price {
-  margin-top: 14px;
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 700;
-  color: var(--wine);
-}
-.pdp-price small {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 400;
-  color: var(--ink-soft);
 }
 .pdp-desc {
   margin-top: 14px;
@@ -2155,13 +2224,17 @@ html.intro-pending body {
     width: 52px;
     height: 52px;
   }
+  .ig-float {
+    right: calc(clamp(14px, 3vw, 28px) + 52px + 10px);
+    bottom: calc(clamp(14px, 3vw, 28px) + 6px);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
 }
 
 @media (max-width: 360px) {
   .collection-grid {
-    grid-template-columns: 1fr;
-  }
-  .gift-treats {
     grid-template-columns: 1fr;
   }
   .header-tools > a[href="login.html"] {
@@ -2187,7 +2260,7 @@ html.intro-pending body {
 }
 
 .why-marquee{overflow:hidden;background:#f5e4e7;padding:22px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.why-group{display:flex;flex:none;align-items:center;gap:28px;padding-right:28px}.why-track{display:flex;align-items:center;width:max-content;animation:why-move 40s linear infinite;font:600 clamp(1.1rem,2vw,1.6rem) var(--font-display);color:#713c49}.why-track b{color:#bc6b81}@keyframes why-move{to{transform:translateX(-50%)}}
-.ingredient-section{padding:80px 0;background:#fffaf7}.ingredient-layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}.ingredient-layout h2,.gift-builder h2{font:600 clamp(2rem,4vw,3.1rem) var(--font-display);color:#713c49}.ingredient-layout p:not(.eyebrow){margin-top:15px;color:var(--ink-soft);max-width:45ch}.ingredient-wheel{display:grid;place-items:center}@keyframes ingredient-turn{to{transform:rotate(360deg)}}
+.ingredient-section{padding:80px 0;background:#fffaf7}.ingredient-layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}.ingredient-layout h2{font:600 clamp(2rem,4vw,3.1rem) var(--font-display);color:#713c49}.ingredient-layout p:not(.eyebrow){margin-top:15px;color:var(--ink-soft);max-width:45ch}.ingredient-wheel{display:grid;place-items:center}@keyframes ingredient-turn{to{transform:rotate(360deg)}}
 /* The circle itself (pink ring, white centre, logo) never moves, and the bowls keep their places:
    each bowl just spins on its own spot.
    width: never wider than its column (or the screen), so it can't push the page sideways. */
@@ -2247,9 +2320,8 @@ html.intro-pending body {
   background: #fff;
   box-shadow: 0 6px 18px -10px rgba(111, 39, 53, 0.35);
 }
-.gift-builder{padding:80px 0;background:#f8e9e8}.gift-builder>div>p:not(.eyebrow){margin:10px 0 30px;color:var(--ink-soft)}.gift-builder-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px}.gift-size-label{display:grid;gap:6px;max-width:200px;font-weight:600}.gift-size-label select{padding:12px;border:1px solid var(--line);border-radius:12px;background:white}.gift-treats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.gift-treats button{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:white;text-align:left}.gift-treats img{width:52px;height:52px;object-fit:cover;border-radius:10px}.gift-treats b{margin-left:auto;color:#9f3f59}.gift-preview{padding:24px;border-radius:20px;background:#fff;box-shadow:var(--shadow-sm)}.gift-preview h3{font:600 1.4rem var(--font-display)}.gift-box-view{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:350px;margin:18px auto;padding:14px;border-radius:12px;background:linear-gradient(145deg,#d9a56e,#a96d45);box-shadow:inset 0 0 0 5px #e7c69e}.gift-slot{aspect-ratio:1;border-radius:50%;background:#f8e7d4;display:grid;place-items:center;overflow:hidden}.gift-slot img{width:100%;height:100%;object-fit:cover}.gift-slot.empty{color:#c4a37c}.gift-preview>p{margin-bottom:12px;text-align:center;color:var(--ink-soft)}.gift-preview .btn{display:flex;width:max-content;margin:auto}
-@media(max-width:760px){.ingredient-layout,.gift-builder-grid{grid-template-columns:1fr;text-align:center}.gift-size-label{margin:auto;text-align:left}.gift-preview{margin-top:10px}}
-@media(max-width:360px){.gift-treats{grid-template-columns:1fr}.wa-float{right:18px}}
+@media(max-width:760px){.ingredient-layout{grid-template-columns:1fr;text-align:center}}
+@media(max-width:360px){.wa-float{right:18px}.ig-float{right:80px}}
 
 /* Product video carousel: only the active video is loaded by video-carousel.js. */
 .story-carousel {
@@ -2493,7 +2565,7 @@ html.intro-pending body {
   z-index: 1;
   min-width: 0;
   min-height: 0;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 .hero-carousel .story-video-slide::before {
@@ -2508,7 +2580,6 @@ html.intro-pending body {
 }
 .hero-carousel .story-video-slide-1 { --story-poster: url("../video/nutbytes-story-1-poster.jpg"); }
 .hero-carousel .story-video-slide-2 { --story-poster: url("../video/nutbytes-story-2-poster.jpg"); }
-.hero-carousel .story-video-slide-3 { --story-poster: url("../video/nutbytes-story-3-poster.jpg"); }
 .hero-carousel .story-carousel-arrow {
   top: 50%;
   z-index: 5;
@@ -2679,5 +2750,96 @@ html.intro-pending body {
   }
   .ticker-item {
     padding: 0 20px;
+  }
+}
+
+/* ---------- ingredients: the short line is the big heading, the long line is the small kicker ---------- */
+.ingredient-layout .ingredient-title {
+  font: 600 clamp(2.2rem, 4.4vw, 3.4rem) var(--font-display);
+  color: #713c49;
+}
+.ingredient-layout .ingredient-kicker {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+/* ---------- corporate gifting ---------- */
+.corporate {
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: #f8e9e8;
+}
+.corporate-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+}
+.corporate-media img {
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: var(--shadow);
+}
+.corporate-copy h2 {
+  margin-top: 8px;
+  font: 600 clamp(2rem, 3.8vw, 3rem) / 1.12 var(--font-display);
+  color: #713c49;
+}
+.corporate-copy > p:not(.eyebrow) {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  max-width: 48ch;
+}
+.corporate-points {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.corporate-points li {
+  padding: 12px 16px 12px 44px;
+  position: relative;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.corporate-points li::before {
+  content: "✦";
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  color: #c0607a;
+}
+.corporate-points b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--wine);
+}
+.corporate-points span {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.corporate-copy .corporate-call {
+  margin-top: 22px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.corporate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.corporate-actions svg {
+  vertical-align: -3px;
+}
+@media (max-width: 860px) {
+  .corporate-grid {
+    grid-template-columns: 1fr;
   }
 }

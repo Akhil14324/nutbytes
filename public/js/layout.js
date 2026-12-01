@@ -27,6 +27,7 @@
     mail: (s = 18) => svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', s),
     pin: (s = 18) => svg('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>', s),
     check: (s = 18) => svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', s),
+    send: (s = 22) => svg('<path d="M21 3 10 14"/><path d="M21 3 14 21l-4-7-7-4 18-7Z"/>', s),
     instagram: (s = 22) =>
       svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>', s),
     whatsapp: (s = 22) =>
@@ -168,6 +169,7 @@
       <div class="socials">
         <a href="${S.instagram}" target="_blank" rel="noopener noreferrer" aria-label="NutBytes on Instagram">${NB.icon.instagram()}</a>
         <a href="#" data-wa aria-label="Chat with NutBytes on WhatsApp">${NB.icon.whatsapp()}</a>
+        <a href="${S.instagramDm}" data-ig aria-label="Message NutBytes on Instagram">${NB.icon.send()}</a>
       </div>
     </div>
     <div class="footer-col">
@@ -194,7 +196,7 @@
       <ul class="contact-list">
         <li>${NB.icon.phone()}<a href="tel:+${S.whatsapp}">${S.phoneDisplay}</a></li>
         <li>${NB.icon.mail()}<a href="mailto:${S.email}">${S.email}</a></li>
-        <li>${NB.icon.pin()}<span>${S.location}</span></li>
+        <li>${NB.icon.instagram(18)}<a href="${S.instagram}" target="_blank" rel="noopener noreferrer">${S.instagramHandle}</a></li>
       </ul>
     </div>
   </div>
@@ -203,6 +205,7 @@
     <span>FSSAI Reg. No. ${S.fssai}</span>
   </div>
 </footer>
+<a class="ig-float" href="${S.instagram}" target="_blank" rel="noopener noreferrer" aria-label="NutBytes on Instagram">${NB.icon.instagram(22)}</a>
 <a class="wa-float" href="#" data-wa aria-label="Order on WhatsApp">${NB.icon.whatsapp(28)}</a>
 <div class="toast" role="status" aria-live="polite"></div>`;
   }
@@ -272,7 +275,7 @@
           ? found
               .map(
                 (p) => `<li><a href="product.html?id=${p.id}"><img src="${p.img}" alt="" width="52" height="52" loading="lazy" />
-                  <span><b>${esc(p.name)}</b><small>${NB.money(NB.priceFor(p, NB.weightsFor(p)[0].id))} / ${NB.weightsFor(p)[0].label} · ${esc(NB.collectionById(p.collection).name)}</small></span></a></li>`
+                  <span><b>${esc(p.name)}</b><small>${esc(NB.collectionById(p.collection).name)}</small></span></a></li>`
               )
               .join("") + `<li class="search-all"><a href="products.html?q=${encodeURIComponent(q)}">See all results ${NB.icon.arrow(16)}</a></li>`
           : `<li class="search-empty">No snacks match “${esc(q)}”.</li>`;
@@ -293,6 +296,22 @@
       a.href = NB.waLink(a.dataset.waText || NB.WA_HELLO);
       a.target = "_blank";
       a.rel = "noopener noreferrer";
+    });
+  }
+
+  /** [data-ig] links open an Instagram DM with @nutbytes, after copying the order (data-ig-text). */
+  NB.prepIg = (root = document) =>
+    root.querySelectorAll("[data-ig]").forEach((a) => {
+      a.href = NB.SITE.instagramDm;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    });
+  function setupInstagram() {
+    NB.prepIg();
+    // the link opens the chat in a new tab; the order is copied in the same click
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-ig]");
+      if (a) NB.igOrder(a.dataset.igText || NB.IG_HELLO);
     });
   }
 
@@ -325,8 +344,7 @@
   /** Product card used by the shop grid and "you may also like". */
   NB.productCard = (p) => {
     const c = NB.collectionById(p.collection);
-    // the smallest pack this product is sold in (250 g, or e.g. 500 g for fixed-price products)
-    const w = NB.weightsFor(p)[0];
+    const sizes = NB.weightsFor(p).map((w) => w.label).join(" · ");
     return `<article class="product-card tone-${c.tone}" data-reveal>
       <a class="product-card-img" href="product.html?id=${p.id}">
         <img src="${p.img}" alt="${esc(p.name)}" width="400" height="400" loading="lazy" />
@@ -337,7 +355,7 @@
         <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
         <p>${esc(p.short)}</p>
         <div class="product-card-foot">
-          <span class="price">${NB.money(NB.priceFor(p, w.id))} <small>/ ${w.label}</small></span>
+          <span class="pack-sizes">${esc(sizes)}</span>
           <button class="btn btn-brown btn-sm" type="button" data-add="${p.id}" aria-label="Add ${esc(p.name)} to cart">Add ${NB.icon.plus(14)}</button>
         </div>
       </div>
@@ -371,6 +389,7 @@
     setupSearch();
     setupMenu();
     setupWhatsApp();
+    setupInstagram();
     setupHeaderShadow();
     setupQuickAdd();
     document.addEventListener("nb:cart", updateCount);

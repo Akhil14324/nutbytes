@@ -31,14 +31,6 @@
         </div>
       </article>`
     ).join("");
-    const choices = $("#gift-treats");
-    if (choices) {
-      const items = NB.PRODUCTS.filter((p) => ["laddus", "chikkies", "ariselu"].includes(p.collection));
-      const selected = []; const size = $("#gift-size"); const preview = $("#gift-box-view");
-      const render = () => { const cap=Number(size.value); preview.style.setProperty("--slots",cap); preview.innerHTML=Array.from({length:cap},(_,i)=>selected[i]?`<div class="gift-slot"><img src="${esc(selected[i].img)}" alt="${esc(selected[i].name)}"></div>`:`<div class="gift-slot empty">+</div>`).join(""); $("#gift-count").textContent=`${selected.length} of ${cap} treats added`; $("#gift-preview-title").textContent=`Your ${size.selectedOptions[0].text.toLowerCase()} box`; $("#gift-customize").href=NB.waLink(`Hello NutBytes! Please customize a ${size.selectedOptions[0].text} gift box. Treats: ${selected.map(p=>p.name).join(", ")||"please suggest a mix"}.`); };
-      choices.innerHTML=items.map(p=>`<button type="button" data-gift="${esc(p.id)}"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span><b>+</b></button>`).join("");
-      choices.addEventListener("click",e=>{const id=e.target.closest("[data-gift]")?.dataset.gift;if(!id)return;const cap=Number(size.value);if(selected.length>=cap)selected.shift();selected.push(NB.productById(id));render();});size.addEventListener("change",()=>{selected.length=Math.min(selected.length,Number(size.value));render();});render();
-    }
   }
 
   /* ------------------------------------------------------------ shop */
@@ -63,8 +55,6 @@
       });
       let list = q.value.trim() ? NB.search(q.value) : NB.PRODUCTS.slice();
       if (active !== "all") list = list.filter((p) => p.collection === active);
-      if (sort.value === "low") list.sort((a, b) => a.price - b.price);
-      if (sort.value === "high") list.sort((a, b) => b.price - a.price);
       if (sort.value === "name") list.sort((a, b) => a.name.localeCompare(b.name));
 
       const where = active === "all" ? "" : ` in ${NB.collectionById(active).name}`;
@@ -123,7 +113,6 @@
       <div class="pdp-info">
         <a class="eyebrow" href="products.html?c=${c.id}">${esc(c.name)}</a>
         <h1>${esc(p.name)}</h1>
-        <p class="pdp-price"><span data-price></span> <small data-per></small></p>
         <p class="pdp-desc">${esc(p.short)}</p>
         <form data-buy>
           <span class="option-label" id="w-label">Choose a pack</span>
@@ -143,12 +132,15 @@
             <button class="btn btn-outline" type="button" data-buy-now>Buy Now</button>
           </div>
         </form>
-        <a class="btn btn-wa" style="margin-top:14px" data-wa-product href="#" target="_blank" rel="noopener noreferrer">${NB.icon.whatsapp(20)} Order this on WhatsApp</a>
+        <div class="order-channels">
+          <a class="btn btn-wa" data-wa-product href="#" target="_blank" rel="noopener noreferrer">${NB.icon.whatsapp(20)} Order on WhatsApp</a>
+          <a class="btn btn-ig" data-ig data-ig-product href="#">${NB.icon.instagram(20)} Order on Instagram</a>
+        </div>
         <ul class="trust-list">
           <li>${NB.icon.check()} No processed sugar</li>
           <li>${NB.icon.check()} No maida</li>
           <li>${NB.icon.check()} FSSAI registered</li>
-          <li>${NB.icon.check()} Delivering in Ongole and nearby areas</li>
+          <li>${NB.icon.check()} Freshly made to order</li>
         </ul>
       </div>
     </div>`;
@@ -158,11 +150,9 @@
     const weight = () => form.weight.value;
     const update = () => {
       $("[data-qty]").textContent = qty;
-      $("[data-price]").textContent = NB.money(NB.priceFor(p, weight()) * qty);
-      $("[data-per]").textContent = `for ${qty} × ${NB.weightById(weight()).label}`;
-      $("[data-wa-product]").href = NB.waLink(
-        `Hello NutBytes! I would like to order:\n• Product: ${p.name}, Weight: ${NB.weightById(weight()).label}, Quantity: ${qty}`
-      );
+      const msg = `Hello NutBytes! I would like to order:\n• Product: ${p.name}, Weight: ${NB.weightById(weight()).label}, Quantity: ${qty}`;
+      $("[data-wa-product]").href = NB.waLink(msg);
+      $("[data-ig-product]").dataset.igText = msg;
     };
     form.addEventListener("change", update);
     form.addEventListener("click", (e) => {
@@ -192,7 +182,7 @@
   function cart() {
     const root = $("[data-cart]");
     function render() {
-      const { lines, subtotal } = NB.cart.lines();
+      const { lines } = NB.cart.lines();
       if (!lines.length) {
         root.innerHTML = `<div class="empty-state"><h2>Your cart is empty</h2>
           <p>Add something wholesome from our snacks.</p>
@@ -208,7 +198,6 @@
             <a href="product.html?id=${l.id}"><img src="${l.product.img}" alt="" width="92" height="92" loading="lazy" /></a>
             <div>
               <h3><a href="product.html?id=${l.id}">${esc(l.product.name)}</a></h3>
-              <p class="cart-item-meta">${NB.money(l.unit)} each</p>
               <div class="cart-item-ctl">
                 <select data-weight-select aria-label="Pack size for ${esc(l.product.name)}">${weightOptions(l.weight, l.product)}</select>
                 <div class="stepper sm" role="group" aria-label="Quantity of ${esc(l.product.name)}">
@@ -219,7 +208,6 @@
               </div>
             </div>
             <div class="cart-item-right">
-              <span class="price">${NB.money(l.total)}</span>
               <button class="link-btn" type="button" data-remove>${NB.icon.trash(16)} Remove</button>
             </div>
           </li>`
@@ -228,12 +216,10 @@
         </ul>
         <aside class="summary" aria-label="Order summary">
           <h2>Order Summary</h2>
-          <div class="summary-row"><span>Items (${count})</span><span>${NB.money(subtotal)}</span></div>
-          <div class="summary-row"><span>Delivery</span><span>Confirmed on WhatsApp</span></div>
-          <div class="summary-row total"><span>Total</span><span>${NB.money(subtotal)}</span></div>
+          <div class="summary-row total"><span>Items</span><span>${count}</span></div>
           <a class="btn btn-brown btn-block" href="checkout.html">Proceed to Checkout ${NB.icon.arrow()}</a>
           <a class="btn btn-outline btn-block" href="products.html">Continue Shopping</a>
-          <p class="note">Delivery charges, if any, are confirmed with you on WhatsApp before we pack your order.</p>
+          <p class="note">We confirm your order and delivery with you before we pack it.</p>
         </aside>
       </div>`;
     }
@@ -264,7 +250,7 @@
   /* ------------------------------------------------------------ checkout */
   function checkout() {
     const root = $("[data-checkout]");
-    const { lines, subtotal } = NB.cart.lines();
+    const { lines } = NB.cart.lines();
     if (!lines.length) {
       root.innerHTML = `<div class="empty-state"><h2>Your cart is empty</h2>
         <p>Add a few snacks before checking out.</p>
@@ -288,7 +274,7 @@
           <h2>Delivery address</h2>
           <div class="form-grid">
             ${field("address", "House no., street and area", "text", "", 'autocomplete="street-address" required', "full")}
-            ${field("city", "Town / city", "text", "Ongole", 'autocomplete="address-level2" required')}
+            ${field("city", "Town / city", "text", "", 'autocomplete="address-level2" required')}
             ${field("pincode", "Pincode", "text", "", 'autocomplete="postal-code" inputmode="numeric" maxlength="6" required')}
             ${field("date", 'Delivery date <em>(optional)</em>', "date", "", `min="${today}"`)}
             <label class="field full"><span>Note for us <em>(optional)</em></span><textarea name="note" rows="2"></textarea></label>
@@ -311,16 +297,12 @@
           ${lines
             .map(
               (l) => `<li><img src="${l.product.img}" alt="" width="48" height="48" />
-              <span>${esc(l.product.name)}<small>${NB.weightById(l.weight).label} × ${l.qty}</small></span>
-              <span>${NB.money(l.total)}</span></li>`
+              <span>${esc(l.product.name)}<small>${NB.weightById(l.weight).label} × ${l.qty}</small></span></li>`
             )
             .join("")}
         </ul>
-        <div class="summary-row"><span>Subtotal</span><span>${NB.money(subtotal)}</span></div>
-        <div class="summary-row"><span>Delivery</span><span>Confirmed on WhatsApp</span></div>
-        <div class="summary-row total"><span>Total</span><span>${NB.money(subtotal)}</span></div>
         <button class="btn btn-brown btn-block" type="button" data-place>Place Order ${NB.icon.arrow()}</button>
-        <p class="note">After placing your order, send it to us on WhatsApp so we can confirm it.</p>
+        <p class="note">After placing your order, send it to us on WhatsApp or Instagram so we can confirm it.</p>
       </aside>
     </div>`;
 
@@ -396,10 +378,11 @@
     root.innerHTML = `<div class="confirm">
       <div class="confirm-icon">${NB.icon.check(40)}</div>
       <h1>Thank you, ${esc(d.name.split(" ")[0])}!</h1>
-      <p class="lead">Your order is saved. Send it to us on WhatsApp and we'll confirm the price, delivery and payment with you.</p>
+      <p class="lead">Your order is saved. Send it to us on WhatsApp or Instagram and we'll confirm it with you.</p>
       <span class="order-id">Order ID: ${esc(order.id)}</span>
       <div class="confirm-actions">
         <a class="btn btn-wa" href="${NB.waLink(NB.orderMessage(order))}" target="_blank" rel="noopener noreferrer">${NB.icon.whatsapp(20)} Send Order on WhatsApp</a>
+        <a class="btn btn-ig" href="#" data-ig data-ig-text="${esc(NB.orderMessage(order))}">${NB.icon.instagram(20)} Send Order on Instagram</a>
         <a class="btn btn-outline" href="products.html">Continue Shopping</a>
       </div>
       <section class="card">
@@ -409,11 +392,10 @@
             .map((i) => {
               const p = NB.productById(i.id);
               return `<li><img src="${p ? p.img : ""}" alt="" width="48" height="48" />
-                <span>${esc(i.name)}<small>${NB.weightById(i.weight).label} × ${i.qty}</small></span><span>${NB.money(i.total)}</span></li>`;
+                <span>${esc(i.name)}<small>${NB.weightById(i.weight).label} × ${i.qty}</small></span></li>`;
             })
             .join("")}
         </ul>
-        <div class="summary-row total"><span>Total</span><span>${NB.money(order.subtotal)}</span></div>
         <div class="summary-row"><span>Deliver to</span><span style="text-align:right">${esc(d.address)}, ${esc(d.city)} – ${esc(d.pincode)}</span></div>
         ${d.date ? `<div class="summary-row"><span>Delivery date</span><span>${d.date.split("-").reverse().join("/")}</span></div>` : ""}
         <div class="summary-row"><span>Payment</span><span>${esc(d.payment)}</span></div>
@@ -421,8 +403,8 @@
       <section class="card">
         <h2>What happens next</h2>
         <ol class="next-steps">
-          <li>Tap “Send Order on WhatsApp”. Your order is already typed in, so just check it and press send.</li>
-          <li>We confirm the price, delivery charge (if any) and delivery time on WhatsApp.</li>
+          <li>Tap “Send Order on WhatsApp” (your order is already typed in), or “Send Order on Instagram” (your order is copied, so just paste it in the chat).</li>
+          <li>We confirm your order and the delivery time with you.</li>
           <li>We pack your snacks fresh and deliver them to your door.</li>
         </ol>
       </section>
@@ -455,7 +437,7 @@
                 ? `<ul class="orders-list">${mine
                     .map(
                       (o) => `<li class="order-row"><a href="order-confirmation.html?id=${o.id}"><b>${o.id}</b></a>
-                      <span>${new Date(o.placedAt).toLocaleDateString("en-IN")}</span><span>${NB.money(o.subtotal)}</span></li>`
+                      <span>${new Date(o.placedAt).toLocaleDateString("en-IN")}</span><span>${o.items.reduce((n, i) => n + i.qty, 0)} items</span></li>`
                     )
                     .join("")}</ul>`
                 : `<p class="small-note" style="text-align:left">No orders yet.</p>`
@@ -545,7 +527,7 @@
       const id = form.elements.id.value.trim();
       const o = id && NB.orders.byId(id);
       out.innerHTML = o
-        ? `<div class="order-row"><b>${esc(o.id)}</b><span>${esc(o.status)}</span><span>${NB.money(o.subtotal)}</span>
+        ? `<div class="order-row"><b>${esc(o.id)}</b><span>${esc(o.status)}</span>
             <a class="btn btn-sm btn-outline" href="order-confirmation.html?id=${encodeURIComponent(o.id)}">View order</a></div>`
         : `<p class="form-error">We couldn't find “${esc(id)}” on this device. Orders are saved on the device they were placed on.
             Message us on WhatsApp with your order ID and we'll check for you.</p>`;
@@ -559,6 +541,7 @@
     const fn = PAGES[document.body.dataset.page];
     fn && fn();
     fillIcons();
+    NB.prepIg();
     // a little bump on the cart badge whenever the cart changes
     document.addEventListener("nb:cart", () =>
       $$("[data-cart-count]").forEach((el) => {

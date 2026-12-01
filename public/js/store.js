@@ -68,14 +68,10 @@
     count() {
       return this.items().reduce((n, i) => n + i.qty, 0);
     },
-    /** Each line with its product, unit price and line total, plus the order total. */
+    /** Each line with its product. (No prices: they are agreed on WhatsApp.) */
     lines() {
-      const lines = this.items().map((i) => {
-        const product = NB.productById(i.id);
-        const unit = NB.priceFor(product, i.weight);
-        return { ...i, product, unit, total: unit * i.qty };
-      });
-      return { lines, subtotal: lines.reduce((s, l) => s + l.total, 0) };
+      const lines = this.items().map((i) => ({ ...i, product: NB.productById(i.id) }));
+      return { lines };
     },
   };
   NB.MAX_QTY = MAX_QTY;
@@ -121,7 +117,7 @@
     all: () => read(KEYS.orders, []),
     byId: (id) => read(KEYS.orders, []).find((o) => o.id === id.trim().toUpperCase()),
     place(details) {
-      const { lines, subtotal } = NB.cart.lines();
+      const { lines } = NB.cart.lines();
       const d = new Date();
       const stamp = d.toISOString().slice(2, 10).replace(/-/g, "");
       const id = `NB-${stamp}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -129,8 +125,7 @@
         id,
         placedAt: d.toISOString(),
         status: "Waiting for WhatsApp confirmation",
-        items: lines.map((l) => ({ id: l.id, name: l.product.name, weight: l.weight, qty: l.qty, unit: l.unit, total: l.total })),
-        subtotal,
+        items: lines.map((l) => ({ id: l.id, name: l.product.name, weight: l.weight, qty: l.qty })),
         details,
       };
       write(KEYS.orders, [order, ...NB.orders.all()].slice(0, 50));
@@ -157,12 +152,39 @@
 
   NB.WA_HELLO = "Hello NutBytes! I would like to order.";
 
+  /* ---------------- Instagram ---------------- */
+  /**
+   * Order through an Instagram direct message to @nutbytes. Instagram links can't carry a
+   * pre-typed message, so the order is copied first and the customer just pastes it in the chat.
+   * Links with [data-ig] (and optional data-ig-text) do this on click; see layout.js.
+   */
+  NB.IG_HELLO = "Hello NutBytes! I would like to order.";
+  NB.igOrder = async (text) => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      try {
+        const ta = Object.assign(document.createElement("textarea"), { value: text });
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        ta.remove();
+      } catch {}
+    }
+    NB.toast &&
+      NB.toast(copied ? "Order copied. Paste it in the Instagram chat and send." : "Send us your order in the Instagram chat.");
+  };
+
   /** The order as a WhatsApp message, with a comma after every detail. */
   NB.orderMessage = (order) => {
     const d = order.details;
     const date = d.date ? d.date.split("-").reverse().join("/") : "";
     const items = order.items.map(
-      (i) => `• Product: ${i.name}, Weight: ${NB.weightById(i.weight).label}, Quantity: ${i.qty}, Price: ${NB.money(i.total)}`
+      (i) => `• Product: ${i.name}, Weight: ${NB.weightById(i.weight).label}, Quantity: ${i.qty}`
     );
     const details = [
       `Order ID: ${order.id}`,
@@ -181,7 +203,6 @@
       "Hello NutBytes! I would like to place this order:",
       "",
       ...items,
-      `Total: ${NB.money(order.subtotal)}`,
       "",
       ...details,
       "",
