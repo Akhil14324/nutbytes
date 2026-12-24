@@ -301,8 +301,9 @@
             )
             .join("")}
         </ul>
-        <button class="btn btn-brown btn-block" type="button" data-place>Place Order ${NB.icon.arrow()}</button>
-        <p class="note">After placing your order, send it to us on WhatsApp or Instagram so we can confirm it.</p>
+        <button class="btn btn-wa btn-block" type="button" data-place="whatsapp">${NB.icon.whatsapp(20)} Place Order on WhatsApp</button>
+        <button class="btn btn-ig btn-block" type="button" data-place="instagram">${NB.icon.instagram(20)} Place Order on Instagram</button>
+        <p class="note"><b>Press Send in the chat to complete your order.</b> On Instagram, your order is copied for you: paste it, then send.</p>
       </aside>
     </div>`;
 
@@ -334,7 +335,12 @@
     };
     Object.keys(rules).forEach((n) => form.elements[n].addEventListener("blur", () => check(n)));
 
-    $("[data-place]").addEventListener("click", () => {
+    // coming back from the chat with the Back button: show the saved order, not the old form
+    let placed = false;
+    window.addEventListener("pageshow", (e) => e.persisted && placed && location.reload());
+
+    const place = async (channel) => {
+      if (placed) return;
       const ok = Object.keys(rules).map(check).every(Boolean);
       const err = $("[data-error]");
       if (!ok) {
@@ -356,8 +362,24 @@
         note: v("note"),
         payment: form.elements.payment.value,
       });
-      location.href = `order-confirmation.html?id=${encodeURIComponent(order.id)}`;
-    });
+      placed = true;
+      const saved = `order-confirmation.html?id=${encodeURIComponent(order.id)}`;
+      const message = NB.orderMessage(order);
+      if (channel === "whatsapp") {
+        // same tab, so no pop-up blocker can stop it; Back lands on the saved order
+        history.replaceState(null, "", saved);
+        location.href = NB.waLink(message);
+        return;
+      }
+      // Instagram can't receive typed text, so copy first and give the customer time to read the hint
+      if (!(await NB.igOrder(message))) {
+        location.href = saved;
+        return;
+      }
+      history.replaceState(null, "", saved);
+      setTimeout(() => (location.href = NB.SITE.instagramDm), 2000);
+    };
+    $$("[data-place]").forEach((b) => b.addEventListener("click", () => place(b.dataset.place)));
   }
 
   function field(name, label, type, value = "", attrs = "", cls = "") {
@@ -376,9 +398,8 @@
     }
     const d = order.details;
     root.innerHTML = `<div class="confirm">
-      <div class="confirm-icon">${NB.icon.check(40)}</div>
-      <h1>Thank you, ${esc(d.name.split(" ")[0])}!</h1>
-      <p class="lead">Your order is saved. Send it to us on WhatsApp or Instagram and we'll confirm it with you.</p>
+      <h1>Send your order, ${esc(d.name.split(" ")[0])}</h1>
+      <p class="lead">We receive your order only after you press Send in the chat. If you haven't yet, open it below.</p>
       <span class="order-id">Order ID: ${esc(order.id)}</span>
       <div class="confirm-actions">
         <a class="btn btn-wa" href="${NB.waLink(NB.orderMessage(order))}" target="_blank" rel="noopener noreferrer">${NB.icon.whatsapp(20)} Send Order on WhatsApp</a>

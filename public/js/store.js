@@ -177,6 +177,7 @@
     }
     NB.toast &&
       NB.toast(copied ? "Order copied. Paste it in the Instagram chat and send." : "Send us your order in the Instagram chat.");
+    return copied;
   };
 
   /** The order as a WhatsApp message, with a comma after every detail. */
